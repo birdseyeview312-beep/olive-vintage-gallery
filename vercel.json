@@ -7,6 +7,10 @@
     {
       "source": "/product-sitemap.xml",
       "destination": "/api/catalog?sitemap=1"
+    },
+    {
+      "source": "/google-shopping-feed.xml",
+      "destination": "/api/merchant-feed"
     }
   ]
 }
