@@ -11,6 +11,10 @@
     {
       "source": "/google-shopping-feed.xml",
       "destination": "/api/merchant-feed"
+    },
+    {
+      "source": "/collections/:slug",
+      "destination": "/api/catalog?category=:slug"
     }
   ]
 }
