@@ -6,3 +6,4 @@ Disallow: /private-viewing-room.html
 Disallow: /assets/products/index.html
 
 Sitemap: https://www.olivevintage.store/sitemap.xml
+Sitemap: https://www.olivevintage.store/product-sitemap.xml

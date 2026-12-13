@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/piece/:id",
+      "destination": "/api/catalog?id=:id"
+    },
+    {
+      "source": "/product-sitemap.xml",
+      "destination": "/api/catalog?sitemap=1"
+    }
+  ]
+}
