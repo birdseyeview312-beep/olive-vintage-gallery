@@ -1,5 +1,6 @@
 import { supabase } from "./supabase-client.js";
 import { deliveryPhoto } from "./photo-delivery.mjs";
+import { displayTitle } from "./product-seo.mjs";
 
 // Supabase/PostgREST projects can enforce a server-side maximum number of rows
 // returned by any one request. Fetch in small, stable pages and keep going until
@@ -55,7 +56,7 @@ export async function getGalleryProducts({
       const key = product?.id ? String(product.id) : null;
       if (key && seenIds.has(key)) continue;
       if (key) seenIds.add(key);
-      results.push({...product,images:Array.isArray(product.images)?product.images.map(src=>deliveryPhoto(product.id,src)):product.images,gallery_cover_image:deliveryPhoto(product.id,product.gallery_cover_image)});
+      results.push({...product,title:displayTitle(product.title),images:Array.isArray(product.images)?product.images.map(src=>deliveryPhoto(product.id,src)):product.images,gallery_cover_image:deliveryPhoto(product.id,product.gallery_cover_image)});
       added += 1;
       if (requestedLimit !== null && results.length >= requestedLimit) break;
     }
