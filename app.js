@@ -189,7 +189,7 @@ async function loadLiveInventory() {
     ]);
     checkoutEnabled = paymentsReady;
     homeInventoryRows = rows.filter(p => ["available","reserved","sold"].includes(p.status));
-    if(!homeInventoryRows.length)homeInventoryRows=fallbackProducts.map((p,index)=>({...p,id:`curated-${index+1}`}));
+
     updateHomeCategoryRepresentatives();
     const available=homeInventoryRows.filter(p=>p.status==="available").length;
     const sold=homeInventoryRows.filter(p=>p.status==="sold").length;
@@ -202,10 +202,13 @@ async function loadLiveInventory() {
     renderObjectOfWeek();
     renderHomeCollection();
   } catch (error) {
-    console.info("Live inventory is not configured yet. Showing curated local collection.", error);
-    homeInventoryRows=fallbackProducts.map((p,index)=>({...p,id:`curated-${index+1}`}));
-    renderObjectOfWeek();
+    console.error("Live inventory unavailable.", error);
+    checkoutEnabled=false;
+    homeInventoryRows=[];
     renderHomeCollection();
+    grid.textContent="The live collection is temporarily unavailable. Please refresh to try again.";
+    const count=document.getElementById("homeCollectionCount");
+    if(count)count.textContent="Availability could not be verified.";
   }
 }
 
