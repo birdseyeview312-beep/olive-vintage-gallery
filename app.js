@@ -335,7 +335,7 @@ function renderObjectOfWeek() {
 
 const tray = document.getElementById("collectorTray");
 const trayButton = document.getElementById("collectorTrayButton");
-const setPageInert = value => document.querySelectorAll("header,main,footer,#oliveMascot").forEach(el => { el.inert = value; });
+const setPageInert = value => document.querySelectorAll("header,main,footer,#oliveMascot").forEach(el => { if (!tray?.contains(el) && !el.contains(tray)) el.inert = value; });
 const closeTray = () => { if (!tray) return; tray.hidden = true; document.body.classList.remove("collector-tray-open"); setPageInert(false); trayButton?.setAttribute("aria-expanded","false"); trayButton?.focus(); };
 trayButton?.addEventListener("click", () => { tray.hidden = false; document.body.classList.add("collector-tray-open"); setPageInert(true); trayButton.setAttribute("aria-expanded","true"); renderCollectorTray(); document.getElementById("collectorTrayClose")?.focus(); });
 document.getElementById("collectorTrayClose")?.addEventListener("click", closeTray);
