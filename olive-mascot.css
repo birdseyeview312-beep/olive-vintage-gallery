@@ -66,8 +66,10 @@ body.inquiry-open .olive-mascot, body.lightbox-open .olive-mascot { display: non
 /* Keep floating controls clear of dialogs and mobile shopping content. */
 body.collector-tray-open .olive-mascot, body.inquiry-open #collectorTrayButton, body.lightbox-open #collectorTrayButton, body.collector-tray-open #collectorTrayButton {display:none!important;pointer-events:none!important}
 @media(max-width:760px){
- body:not(.olive-tour-active) .olive-mascot{visibility:hidden!important;pointer-events:none!important}
- .olive-mascot{width:76px;bottom:calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none!important}
+ .olive-mascot{width:76px;bottom:calc(70px + env(safe-area-inset-bottom,0px));pointer-events:none!important}
+ .olive-mascot.is-visible .olive-mascot-sprite{pointer-events:auto;cursor:pointer}
+ body:not(.olive-tour-active) .olive-mascot-bubble{opacity:0!important}
+ body:not(.olive-tour-active) .olive-mascot.has-message .olive-mascot-bubble{opacity:1!important}
  .olive-mascot-bubble{width:min(158px,calc(100vw - 24px));font-size:12px;padding:8px 10px}
  #collectorTrayButton{right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:8px 10px;gap:7px}
  #collectorTrayButton span{display:inline;font-size:11px}
