@@ -8,7 +8,7 @@ async function functionGet(slug){const {data:{session:s}}=await supabase.auth.ge
 async function loadDashboard(){
   e.ownerSessionLabel.textContent="Secure · Admin";
   const [productsRes,eventsRes,lotsRes,regsRes,webOrdersRes,privateSessionsRes,privateRequestsRes,inquiriesRes]=await Promise.all([
-    supabase.from("products").select("id,status,price,category,description,images,gallery_cover_image,shipping_weight_oz,shipping_length_in,shipping_width_in,shipping_height_in",{count:"exact"}),
+    supabase.from("products").select("id,status,price,category,description,images,gallery_cover_image,inquire_only,shipping_weight_oz,shipping_length_in,shipping_width_in,shipping_height_in",{count:"exact"}),
     supabase.from("auction_events").select("id,status,published",{count:"exact"}),
     supabase.from("auction_lots").select("id,status,current_bid",{count:"exact"}),
     supabase.from("auction_registrations").select("auction_id,user_id",{count:"exact"}),
@@ -29,7 +29,7 @@ async function loadDashboard(){
   e.privateViewingCardStatus.textContent=`${openPrivateSessions} open room${openPrivateSessions===1?"":"s"} · ${newPrivateRequests} new request${newPrivateRequests===1?"":"s"}`;
   e.ordersCardStatus.textContent=paidWebOrders||soldLots?`${paidWebOrders} web order${paidWebOrders===1?"":"s"} · ${soldLots} auction win${soldLots===1?"":"s"}${unfulfilledWebOrders?` · ${unfulfilledWebOrders} to fulfill`:""}`:"No completed sales yet";
   e.inquiryCardStatus.textContent=`${newInquiries} new · ${inquiries.length} total`;
-  const active=products.filter(x=>x.status==="available"),needsWork=active.filter(x=>!(x.gallery_cover_image||x.images?.length)||!Number(x.price)||!x.category||!x.description||![x.shipping_weight_oz,x.shipping_length_in,x.shipping_width_in,x.shipping_height_in].every(v=>Number(v)>0)).length;
+  const active=products.filter(x=>x.status==="available"),needsWork=active.filter(x=>!(x.gallery_cover_image||x.images?.length)||(!x.inquire_only&&!Number(x.price))||!String(x.category||"").trim()||String(x.description||"").trim().length<30||(!x.inquire_only&&![x.shipping_weight_oz,x.shipping_length_in,x.shipping_width_in,x.shipping_height_in].every(v=>Number(v)>0))).length;
   e.readinessCardStatus.textContent=needsWork?`${needsWork} active listing${needsWork===1?"":"s"} need attention`:`${active.length} active listings ready`;
   Promise.allSettled([functionGet("square-settings"),functionGet("cloudflare-settings")]).then(results=>{const p=results[0].status==="fulfilled"?results[0].value:null;const v=results[1].status==="fulfilled"?results[1].value:null;e.paymentCardStatus.textContent=p?.configured?`Square connected · ${p.mode==="live"?"Live":"Sandbox"}`:"Square not connected";e.videoCardStatus.textContent=v?.configured?"Cloudflare connected":"Cloudflare not connected";});
 }
