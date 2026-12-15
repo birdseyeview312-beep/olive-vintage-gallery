@@ -75,6 +75,7 @@ let homeVisibleLimit = HOME_PAGE_SIZE;
 const TRAY_KEY = "olive_collector_tray_v1";
 const LIGHTS_KEY = "olive_gallery_lights_v1";
 let collectorTrayIds = new Set();
+let trayInventoryState = "loading";
 try { collectorTrayIds = new Set(JSON.parse(localStorage.getItem(TRAY_KEY) || "[]").map(String)); } catch {}
 
 async function getCheckoutEnabled() {
@@ -199,13 +200,17 @@ async function loadLiveInventory() {
     if(availableButton)availableButton.textContent=`Available · ${available}`;
     if(soldButton){soldButton.textContent=`Sold Archive · ${sold}`;soldButton.hidden=sold===0;}
     if(allButton){allButton.textContent=`All Public · ${homeInventoryRows.length}`;allButton.hidden=sold===0;}
+    trayInventoryState = "ready";
     renderObjectOfWeek();
     renderHomeCollection();
+    renderCollectorTray();
   } catch (error) {
     console.error("Live inventory unavailable.", error);
     checkoutEnabled=false;
     homeInventoryRows=[];
+    trayInventoryState = "error";
     renderHomeCollection();
+    renderCollectorTray();
     grid.textContent="The live collection is temporarily unavailable. Please refresh to try again.";
     const count=document.getElementById("homeCollectionCount");
     if(count)count.textContent="Availability could not be verified.";
@@ -283,8 +288,13 @@ function renderCollectorTray() {
   const items = document.getElementById("collectorTrayItems");
   const inquiry = document.getElementById("collectorTrayInquiry");
   const saved = [...collectorTrayIds].map(id => homeInventoryRows.find(p => String(p.id) === id)).filter(Boolean);
-  if (count) count.textContent = String(saved.length);
+  if (count) count.textContent = String(trayInventoryState === "ready" ? saved.length : collectorTrayIds.size);
   if (!items) return;
+  if (trayInventoryState !== "ready") {
+    items.textContent = trayInventoryState === "loading" ? "Checking your saved pieces…" : "Saved pieces could not be checked. Refresh to try again.";
+    if (inquiry) { inquiry.hidden = true; inquiry.style.display = "none"; }
+    return;
+  }
   items.innerHTML = saved.length ? saved.map(p => {
     const image = p.gallery_cover_image || p.images?.[0] || "./assets/olive-brand.jpg";
     const trayPrice=p.status==="sold"
@@ -298,6 +308,7 @@ function renderCollectorTray() {
   const titles = saved.map(p => `• ${p.title}`).join("\n");
   if (inquiry) {
     inquiry.hidden = !saved.length;
+    inquiry.style.display = saved.length ? "" : "none";
     inquiry.dataset.inquiryType = "buyer";
     inquiry.dataset.productTitle = saved.length === 1 ? saved[0].title : `Collector’s Tray: ${saved.map(p => p.title).join(", ")}`;
     inquiry.href = `mailto:Olivejewelvintage@gmail.com?subject=${encodeURIComponent("Collector’s Tray inquiry")}&body=${encodeURIComponent(`Hello Olive Vintage Gallery,\n\nI’m interested in these pieces:\n${titles}\n\nPlease tell me more.`)}`;
@@ -329,7 +340,7 @@ function renderObjectOfWeek() {
   const save = document.getElementById("objectWeekSave");
   save.dataset.saveProduct = product.id;
   bindCollectorButtons();
-  saveCollectorTray();
+  renderCollectorTray();
   bindProductImageGalleries(homeInventoryRows, section);
 }
 
