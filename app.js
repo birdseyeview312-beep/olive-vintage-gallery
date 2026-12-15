@@ -310,6 +310,7 @@ function renderCollectorTray() {
     inquiry.hidden = !saved.length;
     inquiry.style.display = saved.length ? "" : "none";
     inquiry.dataset.inquiryType = "buyer";
+    inquiry.dataset.productId = saved.length === 1 ? String(saved[0].id) : "";
     inquiry.dataset.productTitle = saved.length === 1 ? saved[0].title : `Collector’s Tray: ${saved.map(p => p.title).join(", ")}`;
     inquiry.href = `mailto:Olivejewelvintage@gmail.com?subject=${encodeURIComponent("Collector’s Tray inquiry")}&body=${encodeURIComponent(`Hello Olive Vintage Gallery,\n\nI’m interested in these pieces:\n${titles}\n\nPlease tell me more.`)}`;
   }
@@ -378,8 +379,9 @@ const tourButton = document.getElementById("oliveTourButton");
 let tourRunning = false;
 const tourWait = ms => new Promise(resolve => window.setTimeout(resolve, ms));
 tourButton?.addEventListener("click", async () => {
-  if (tourRunning) { tourRunning = false; tourButton.textContent = "Tour with Olive"; return; }
+  if (tourRunning) { tourRunning = false; document.body.classList.remove("olive-tour-active"); tourButton.textContent = "Tour with Olive"; return; }
   tourRunning = true;
+  document.body.classList.add("olive-tour-active");
   tourButton.textContent = "End Olive’s Tour";
   const stops = [
     ["#collection", "These are our five collecting rooms. I alphabetized them emotionally.", "wave"],
@@ -398,6 +400,7 @@ tourButton?.addEventListener("click", async () => {
     await tourWait(reducedMotion ? 1200 : 3200);
   }
   tourRunning = false;
+  document.body.classList.remove("olive-tour-active");
   tourButton.textContent = "Tour with Olive";
 });
 
